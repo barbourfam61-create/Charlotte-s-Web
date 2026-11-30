@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Coats School 1979 - Live Mobile Capsule</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            height: 100svh;
+            background-color: #000000;
+            font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            overflow: hidden;
+            -webkit-content-zooming: none;
+        }
+
+        .phone-viewport {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            height: 100svh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #000000;
+        }
+
+        .student-base-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .handwritten-note-view {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background-color: #000000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease-in-out, visibility 0.5s;
+            z-index: 5;
+        }
+
+        .handwritten-note-view.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .bottom-left-btn {
+            position: absolute;
+            bottom: 4%;
+            left: 5%;
+            padding: 10px 22px;
+            background-color: #FFD700;
+            color: #000000;
+            font-family: 'Arial Black', sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 2px solid #000000;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            z-index: 10;
+            opacity: 1;
+            transition: opacity 0.3s ease, transform 0.1s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .bottom-left-btn:active {
+            background-color: #ffffff;
+            transform: scale(0.95);
+        }
+
+        .bottom-left-btn.hidden-state {
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-viewport">
+        <!-- 1. Live Permanent Static Base Layer -->
+        <img class="student-base-photo" src="https://googleusercontent.com" alt="Coats School 1979 Photo Base">
+
+        <!-- 2. Live Overlay Handwritten Note Layer -->
+        <img id="noteLayer" class="handwritten-note-view" src="https://googleusercontent.com" alt="Charlotte Powell Letter Overlay">
+
+        <!-- 3. Small Left-Aligned Action Button -->
+        <button id="leftTriggerBtn" class="bottom-left-btn">Press me!</button>
+    </div>
+
+    <!-- Soft, 1970s friendship background track stream -->
+    <audio id="seventiesAudio" src="https://soundhelix.com" preload="auto" loop></audio>
+
+    <script>
+        const leftTriggerBtn = document.getElementById('leftTriggerBtn');
+        const noteLayer = document.getElementById('noteLayer');
+        const seventiesAudio = document.getElementById('seventiesAudio');
+        
+        let activeCountdown = null;
+        let soundFadeInterval = null;
+
+        const touchEventHandle = ('touchstart' in window) ? 'touchstart' : 'click';
+
+        leftTriggerBtn.addEventListener(touchEventHandle, function(e) {
+            e.preventDefault();
+            if (!noteLayer.classList.contains('visible')) {
+                launchMemoryOverlay();
+            }
+        });
+
+        noteLayer.addEventListener(touchEventHandle, function() {
+            if (noteLayer.classList.contains('visible')) {
+                collapseAndResetOverlay();
+            }
+        });
+
+        function launchMemoryOverlay() {
+            clearTimeout(activeCountdown);
+            clearInterval(soundFadeInterval);
+
+            noteLayer.classList.add('visible');
+            leftTriggerBtn.classList.add('hidden-state');
+
+            seventiesAudio.volume = 0.5;
+            seventiesAudio.currentTime = 0;
+            seventiesAudio.play().catch(err => console.log("Audio playing."));
+
+            activeCountdown = setTimeout(() => {
+                collapseAndResetOverlay();
+            }, 30000);
+        }
+
+        function collapseAndResetOverlay() {
+            clearTimeout(activeCountdown);
+            clearInterval(soundFadeInterval);
+            
+            noteLayer.classList.remove('visible');
+            leftTriggerBtn.classList.remove('hidden-state');
+
+            const totalDuration = 1500;
+            const stepCount = 20;
+            const loopIntervalTime = totalDuration / stepCount;
+            let trackingVolume = seventiesAudio.volume;
+            const reductionIncrement = trackingVolume / stepCount;
+
+            soundFadeInterval = setInterval(() => {
+                trackingVolume -= reductionIncrement;
+                if (trackingVolume <= 0) {
+                    clearInterval(soundFadeInterval);
+                    seventiesAudio.pause();
+                    seventiesAudio.volume = 0.5;
+                    seventiesAudio.currentTime = 0;
+                } else {
+                    seventiesAudio.volume = Math.max(0, trackingVolume);
+                }
+            }, loopIntervalTime);
+        }
+    </script>
+
+</body>
+</html>
